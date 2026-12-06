@@ -72,16 +72,28 @@
         <header class="section-head">
           <p class="label">(01) Selected Work</p>
           <h2 class="section-title" data-reveal="lines"><span class="line"><span>精选项目</span></span></h2>
-          <p class="section-note" data-reveal>六个主项目，从神经网络打光与实时全局光照，到底层渲染、风格化角色表现与游戏系统实现。</p>
+          <p class="section-note" data-reveal>七个主项目，从神经纹理压缩、神经网络打光与实时全局光照，到底层渲染、风格化角色表现与游戏系统实现。</p>
         </header>
 
         <div class="work-grid">
-          <a class="work-card work-card--wide" href="projects/ai-scene-lighting.html" data-reveal="media" data-cursor>
-            <div class="work-media" style="--ratio: 3 / 1">
-              <img src="assets/ailight-cover.jpg" alt="UE5 场景的合成画面、基色与深度" style="object-position: left center" />
+          <a class="work-card work-card--wide" href="projects/ue-ntc.html" data-reveal="media" data-cursor>
+            <div class="work-media" style="--ratio: 2412 / 721">
+              <img src="assets/ntc-overview-compare.jpg" alt="DerelictCorridor 4K 实机对拍：原生 UE 5.8 SVT 与 NTC VT Page Producer 对比" />
             </div>
             <div class="work-info">
               <span class="work-index">01</span>
+              <h3 class="work-title"><span>UE-NTC 神经纹理压缩</span></h3>
+              <span class="work-tags label">UE 5.8 · D3D12 RDG · VT Producer · DP4a</span>
+              <p class="work-desc">以 VT 缺页按需生产者将 NVIDIA RTX NTC 接入 UE 5.8 原生流送管线：单页一次 Compute MLP 并零拷贝直写 BCn 物理池，稳态帧零神经网络开销。</p>
+            </div>
+          </a>
+
+          <a class="work-card work-card--wide" href="projects/ai-scene-lighting.html" data-reveal="media" data-cursor>
+            <div class="work-media" style="--ratio: 3 / 1">
+              <img src="assets/ailight-cover.jpg" alt="UE5 场景的合成画面、基色与深度" style="object-position: left center" loading="lazy" />
+            </div>
+            <div class="work-info">
+              <span class="work-index">02</span>
               <h3 class="work-title"><span>AI 场景打光</span></h3>
               <span class="work-tags label">UE5 · PyTorch · DINOv2 · OLAT</span>
               <p class="work-desc">在 UE5 中从画面反推可编辑的真实灯光：数据采集、全局光网络训练、独立验收与无偏离线渲染器。</p>
@@ -93,7 +105,7 @@
               <img src="assets/lumen-cover.jpg" alt="Gothic Interior 场景中的 Lumen-like 实时全局光照" loading="lazy" />
             </div>
             <div class="work-info">
-              <span class="work-index">02</span>
+              <span class="work-index">03</span>
               <h3 class="work-title"><span>Lumen-like 动态全局光照</span></h3>
               <span class="work-tags label">SSRT · SDF · Surface Cache · Probe</span>
               <p class="work-desc">在 Unity URP Deferred 上重构的实时 GI 管线：屏幕空间先行，距离场兜底，缓存复用辐射，时域稳定画面。</p>
@@ -105,7 +117,7 @@
               <img src="assets/tinyrenderer-main.png" alt="tinyrenderer 输出的机械狗模型渲染图" loading="lazy" />
             </div>
             <div class="work-info">
-              <span class="work-index">03</span>
+              <span class="work-index">04</span>
               <h3 class="work-title"><span>tinyrenderer</span></h3>
               <span class="work-tags label">CPU Rasterizer</span>
               <p class="work-desc">不用图形 API，从 OBJ 读取到光栅化、深度测试、纹理采样与 Blinn-Phong 着色的 CPU 渲染器。</p>
@@ -117,7 +129,7 @@
               <img src="assets/endfield-render-1.png" alt="仿终末地角色渲染效果" loading="lazy" />
             </div>
             <div class="work-info">
-              <span class="work-index">04</span>
+              <span class="work-index">05</span>
               <h3 class="work-title"><span>仿终末地渲染</span></h3>
               <span class="work-tags label">NPR + PBR</span>
               <p class="work-desc">NPR 与 PBR 混合的角色材质、法线偏移描边、SDF 面部阴影与头发阴影控制。</p>
@@ -129,7 +141,7 @@
               <canvas class="gl" data-gl="materials" aria-label="实时渲染的材质粗糙度序列"></canvas>
             </div>
             <div class="work-info">
-              <span class="work-index">05</span>
+              <span class="work-index">06</span>
               <h3 class="work-title"><span>高质量实时渲染</span></h3>
               <span class="work-tags label">Shadow · PRT · SSRT · PBR · Denoise</span>
               <p class="work-desc">从 Shadow Map、PRT、屏幕空间实时光追，到 PBR 多重散射和时空降噪的 GAMES202 渲染专题整理。</p>
@@ -141,7 +153,7 @@
               <img src="assets/sound-reaper-architecture.png" alt="Sound Reaper 系统架构图" loading="lazy" />
             </div>
             <div class="work-info">
-              <span class="work-index">06</span>
+              <span class="work-index">07</span>
               <h3 class="work-title"><span>Sound Reaper</span></h3>
               <span class="work-tags label">Unreal Engine</span>
               <p class="work-desc">把音乐节奏判定、动作战斗和 Roguelike 强化机制结合的 3D 俯视角游戏 Demo。</p>

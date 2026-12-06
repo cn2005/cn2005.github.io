@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="UE-NTC：面向 Unreal Engine 5.8 的 NVIDIA RTX 神经纹理压缩集成。以 VT 缺页按需生产者接入原生 Streaming Virtual Texture 管线，仅改 13 个引擎文件，稳态帧零神经网络开销。" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <title>UE-NTC 神经纹理压缩 · 陈诺</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23f0643a'/%3E%3C/svg%3E" />
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../script.js" defer></script>
+</head>
+<body id="top">
+  <div class="curtain" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="../index.html" aria-label="陈诺 · 回到首页">
+      <span class="brand-name">陈诺</span>
+      <span class="brand-role">Chen Nuo — Technical Artist</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="roll" href="../index.html#work"><span data-text="作品">作品</span></a>
+      <a class="roll" href="../index.html#about"><span data-text="关于">关于</span></a>
+      <a class="roll" href="../index.html#method"><span data-text="方法">方法</span></a>
+      <a class="roll" href="../index.html#contact"><span data-text="联系">联系</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="case-hero container">
+      <a class="back" href="../index.html#work">返回作品</a>
+      <p class="label" data-reveal>Featured 01 — Neural Texture Compression / UE 5.8</p>
+      <h1 class="case-title case-title--sm" data-reveal="lines">
+        <span class="line"><span>UE-NTC</span></span>
+        <span class="line"><span>神经纹理压缩接入 UE 5.8</span></span>
+      </h1>
+      <div class="case-intro">
+        <p class="case-lead" data-reveal>
+          将 NVIDIA RTX Neural Texture Compression（<code>LibNTC v0.10.1-beta</code>）以<strong>按需缺页解压（Virtual Texture Page Producer）</strong>的方式接入 Unreal Engine 5.8 原生 Streaming Virtual Texture 管线。
+          仅在 VT 缺页瞬间于主 D3D12 RDG 内跑一次页级 Compute MLP 并原地块压缩写入物理池；页面驻留后走 <strong>100% 原生硬件 VT 采样</strong>——稳态帧零神经网络开销、零材质改动、零全局 Shader 变体膨胀。
+        </p>
+        <dl class="meta" data-stagger="0.06">
+          <div data-reveal><dt class="label">Type</dt><dd>独立渲染工程 · <a href="https://github.com/cn2005/UE-NTC" target="_blank" rel="noopener noreferrer">GitHub ↗</a></dd></div>
+          <div data-reveal><dt class="label">Period</dt><dd>2026.09 – 2026.12</dd></div>
+          <div data-reveal><dt class="label">Engine</dt><dd>UE 5.8.4（仅 13 文件最小 Fork）</dd></div>
+          <div data-reveal><dt class="label">Stack</dt><dd>C++ / HLSL / D3D12 RDG / SM6.4 DP4a / CUDA / LibNTC</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="container">
+      <figure>
+        <div class="cover" style="--ratio: 2412 / 721" data-reveal="media">
+          <img src="../assets/ntc-overview-compare.jpg" alt="DerelictCorridor 4K 玩家视角实机对拍：左侧原生 UE 5.8 SVT，右侧 NTC VT Page Producer" />
+        </div>
+        <figcaption class="cover-caption label">
+          <span>DerelictCorridor — 3840×2160 Native SVT vs NTC VT Page Producer</span>
+          <span>Lumen GI · Nanite · TSR · Hardware Anisotropic Filtering</span>
+        </figcaption>
+      </figure>
+
+      <div class="stats" data-stagger="0.08">
+        <div class="stat" data-reveal>
+          <span class="stat-value">−33.4% <small>/ −14.1%</small></span>
+          <p>未压缩 Cooked 缩减 813 MiB；含固定底座的净 .pak 体积缩减 185 MiB</p>
+        </div>
+        <div class="stat" data-reveal>
+          <span class="stat-value">0.0452 <small>ms</small></span>
+          <p>单页 GPU 均值（1× DP4a MLP 0.0281 ms + 5× BCn 0.0148 ms）</p>
+        </div>
+        <div class="stat" data-reveal>
+          <span class="stat-value">0</span>
+          <p>稳态帧 NTC Dispatch、中间块拷贝与 CPU Readback 次数</p>
+        </div>
+        <div class="stat" data-reveal>
+          <span class="stat-value">31.52 <small>dB</small></span>
+          <p>4K 全场景实机还原度（SSIM 0.9290，中位绝对误差 2.0 / 255）</p>
+        </div>
+        <div class="stat" data-reveal>
+          <span class="stat-value">13 <small>files</small></span>
+          <p>UE 5.8.4 最小引擎改动（2 个独立补丁，零 BasePass / 材质模板修改）</p>
+        </div>
+        <div class="stat" data-reveal>
+          <span class="stat-value">126 <small>sets</small></span>
+          <p>商业级场景 311 张源 VT 批量打包接入，0 失败、零改模型与主材质</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="case-body container">
+      <!-- 01 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">01 — Tradeoff</span>
+            <h2 data-reveal>把神经网络推理，<br>锁死在 VT 缺页瞬间</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <p>
+              NVIDIA NTC 把整套 PBR 贴图（BaseColor、Normal、Roughness、Metallic、AO 及完整 Mip 链）联合压缩为紧凑的 4-bit 潜在特征网格（Latent Grid）和一个仅约 <strong>9.5 KB</strong> 的 INT8 MLP 网络。
+              把它接进现代 UE5 渲染管线时，存在三条典型架构路线：
+            </p>
+          </div>
+          <div class="table" data-reveal>
+            <table>
+              <thead>
+                <tr><th>集成路线</th><th>打包体积</th><th>稳态帧 GPU 开销</th><th>硬件各向异性过滤</th><th>材质 / Shader 侵入</th><th>稳态显存（相对原生 SVT）</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>加载时整图解压（On-Load）</td>
+                  <td>变小（仅非 VT）</td>
+                  <td>原生 BCn</td>
+                  <td>保留</td>
+                  <td>破坏 VT 流送，切关同步解码卡顿</td>
+                  <td>显著上升</td>
+                </tr>
+                <tr>
+                  <td>逐像素着色器推理（On-Sample）</td>
+                  <td>变小</td>
+                  <td>高（每像素每帧跑 MLP）</td>
+                  <td>丧失或需随机滤波</td>
+                  <td>侵入全局材质模板与 BasePass</td>
+                  <td>降低（仅存紧凑 Latent）</td>
+                </tr>
+                <tr class="is-key">
+                  <td>VT 缺页按需生产者（本项目）</td>
+                  <td>变小</td>
+                  <td>原生 BCn（页驻留后 0 次 MLP）</td>
+                  <td>100% 保留</td>
+                  <td>零材质改动、零 BasePass 改动</td>
+                  <td>持平 + 有界 Latent 开销</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose" data-reveal>
+            <p>
+              <strong>明确边界</strong>：因为解压后的页面最终仍以标准 BC7 / DXT5 / BC5 / BC4 格式存放在 UE VT 物理池中，同时 GPU 侧还需保存 Latent 与权重缓冲，
+              本方案的目标是<strong>“在保住原生 VT 帧率、硬件过滤与零材质侵入的前提下缩小包体”</strong>，不宣称比原生 SVT 更省显存。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">02 — Pipeline</span>
+            <h2 data-reveal>单页一次 MLP，<br>零拷贝直写物理池</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <p>
+              每个 PBR 通道在材质实例中由一个轻量的 <code>UNTCVirtualTextureLayer</code>（返回 <code>MCT_TextureVirtual</code> 的 <code>UTexture</code> 子类）代理，
+              同套 PBR 贴图的所有通道共享同一个 <code>FNTCVirtualTextureProducer</code>。原有主材质、StaticMesh 与关卡无需任何改动。
+            </p>
+            <ul>
+              <li><strong>同帧跨组请求合并</strong>：Finalizer 按 <code>(vLevel, vAddress)</code> 合并同页所有通道的缺页请求，保证每页（含硬件过滤所需的 <code>TileBorderSize</code> 边界像素）只运行 <strong>1 次 MLP</strong>。</li>
+              <li><strong>UAV Format Aliasing 零拷贝</strong>：在支持 <code>GRHISupportsUAVFormatAliasing</code> 的 D3D12 设备上，Pass 2 直接将目标 BC7 / DXT5 / BC5 / BC4 物理池纹理以 <code>PF_R32G32B32A32_UINT</code> / <code>PF_R32G32_UINT</code> UAV 绑定并原地写入压缩块，全程零中间 Copy、零 CPU Readback。</li>
+              <li><strong>严格线程隔离与限流</strong>：后台线程池仅做纯 CPU GDeflate 解压；所有 RHI 上传与计算调度严格留在 UE 主 D3D12 设备与 RDG 内，并由 <code>r.NTC.VT.MaxPagesPerFrame</code> 全局限流。</li>
+            </ul>
+          </div>
+          <div class="code" data-reveal>
+            <div class="code-head label"><span>Runtime VT Page Fault Loop</span><span>D3D12 RDG</span></div>
+<pre><code>[Steady-State Frame — 0 NTC Shader Cost]
+  Material VT Sample ──► Native UE PageTable &amp; Physical Pool (BC7 / DXT5 / BC5 / BC4)
+                             │  (only on page fault)
+                             ▼
+[Page-Fault Frame — Main D3D12 Device RDG]
+  1. RequestPageData() : check neuralMip &amp; neuralMip+1 residency (CPU GDeflate on worker)
+  2. ProducePageData() : enqueue (vLevel, vAddress, LayerMask, PhysicalSlot)
+  3. Finalize(RDG)     : coalesce cross-group faults for the same (vLevel, vAddress)
+       ├─ Pass 1 [CS]  : 1× NTC DP4a INT8 MLP (TileSize + 2×BorderSize) ──► up to 8 layers
+       └─ Pass 2 [CS]  : UE FCopyCompressCS + UAV Format Aliasing ──► in-place BCn Pool write</code></pre>
+          </div>
+        </div>
+
+        <div class="block-wide" data-reveal>
+          <ol class="chain" aria-label="UE-NTC 运行链路">
+            <li class="chain-step"><span class="label">01</span><h3>Offline CUDA</h3><p>LibNTC 联合训练 PBR 组，产出 <code>.ntc</code> 载荷与轻量代理资产。</p></li>
+            <li class="chain-step"><span class="label">02</span><h3>VT Feedback</h3><p>材质零侵入采样，稳态帧 100% 走原生硬件 VT 路径。</p></li>
+            <li class="chain-step"><span class="label">03</span><h3>RequestPage</h3><p>检查 Latent 驻留，缺失时后台线程纯 CPU GDeflate 解压。</p></li>
+            <li class="chain-step"><span class="label">04</span><h3>Coalesce</h3><p>Finalizer 按页坐标合并跨物理组缺页，避免重复推理。</p></li>
+            <li class="chain-step"><span class="label">05</span><h3>Pass 1 · MLP</h3><p>主 D3D12 RDG 执行单次 DP4a INT8 Compute MLP 推理。</p></li>
+            <li class="chain-step"><span class="label">06</span><h3>Pass 2 · BCn</h3><p>复用 <code>FCopyCompressCS</code> 与 UAV 别名原地写入物理池。</p></li>
+          </ol>
+          <div class="axes">
+            <span class="label">Key Invariants</span>
+            <div class="tags">
+              <span>Zero BasePass Mod</span>
+              <span>1× MLP / Page</span>
+              <span>UAV Format Aliasing</span>
+              <span>0 CPU Readback</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">03 — Engine Fork</span>
+            <h2 data-reveal>仅改 13 个引擎文件，<br>零触碰 BasePass</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <p>
+              在官方 <code>UnrealEngine 5.8.4-release</code> 基础上，整套集成被收敛为 <strong>2 个独立补丁、13 个引擎文件</strong>；
+              零修改 <code>MaterialTemplate.ush</code>、<code>HLSLMaterialTranslator</code>、BasePass 着色器与全局 Shader 变体数。
+            </p>
+          </div>
+          <div class="sub-grid" data-stagger="0.08">
+            <article class="sub" data-reveal>
+              <span class="label">P-A1 · 7 Files</span>
+              <h3>注册 <code>PF_B4G4R4A4</code> 像素格式</h3>
+              <div class="prose">
+                <p>
+                  LibNTC 的 Latent 网格固定使用 <code>DXGI_FORMAT_B4G4R4A4_UNORM</code>，而 UE 5.8 缺少对应 <code>EPixelFormat</code>。
+                  在 Core / RHI / D3D12RHI / Renderer 中补齐该格式，可保留 1× Latent 显存占用与免费硬件双线性过滤，避免软件解包或 2× 展开。
+                </p>
+              </div>
+            </article>
+            <article class="sub" data-reveal>
+              <span class="label">P-A2 · 6 Files</span>
+              <h3>支持多图层共享 Producer 索引</h3>
+              <div class="prose">
+                <p>
+                  UE 5.8 构建材质 VT Stack 时硬编码 <code>ProducerLayerIndex = 0</code>。补丁新增 <code>GetProducerLayerIndex()</code> 虚函数，
+                  修正 <code>FAllocatedVirtualTexture</code> 与 <code>FVirtualTextureSystem</code> 在共享多图层 Producer 子集栈下的物理槽位索引，并导出 <code>FCopyCompressCS</code> 供插件复用。
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">04 — Benchmark</span>
+            <h2 data-reveal>商业级全场景实测与<br>RenderDoc 抓帧验证</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <p>
+              测试对象为 Fab 官方环境场景 <strong>DerelictCorridor</strong>（共 311 张 Streaming Virtual Texture）。
+              编辑器批量工具自动完成同分辨率分桶去重，将 215 个材质实例的 718 个 VT 槽位（300 张唯一源 VT）打包为 <strong>126 套共享 <code>UNTCTextureSet</code></strong>（284.67 MiB）+ 376 个代理资产（0.98 MiB），0 失败。
+              环境：UE 5.8.4 Win64 Shipping · Oodle Kraken Lv4 · <code>r.VT.TileSize=512</code> · RTX 5090 D。
+            </p>
+          </div>
+          <div class="table" data-reveal>
+            <table>
+              <thead>
+                <tr><th>指标</th><th>原生 UE SVT（311 张）</th><th>NTC VT Page Producer（126 套）</th><th>对比变化</th></tr>
+              </thead>
+              <tbody>
+                <tr class="is-key"><td>未压缩 Cooked 内容</td><td>2,433.68 MiB</td><td>1,620.21 MiB</td><td>−813.47 MiB（−33.4%）</td></tr>
+                <tr class="is-key"><td>净打包体积（.pak + libntc.dll）</td><td>1,311.02 MiB</td><td>1,126.38 MiB</td><td>−184.64 MiB（−14.1%）</td></tr>
+                <tr><td>地图加载耗时</td><td>873.76 ms</td><td>841.73 ms</td><td>−32.03 ms（−3.7%）</td></tr>
+                <tr><td>首帧总耗时</td><td>1,134.25 ms</td><td>1,054.63 ms</td><td>−79.62 ms（−7.0%）</td></tr>
+                <tr><td>采样窗口最大单帧耗时</td><td>1,704.96 ms</td><td>1,051.67 ms</td><td>−653.29 ms（−38.3%）</td></tr>
+                <tr><td>DXGI VRAM（基线 → 峰值 → 稳态）</td><td>2,538 → 4,847 → 4,847 MB</td><td>2,550 → 5,718 → 5,363 MB</td><td>稳态 +515 MB（Latent 275.5 + 权重 1.1 MB）</td></tr>
+                <tr><td>进程 RAM（基线 → 峰值 → 稳态）</td><td>1,731 → 2,206 → 2,198 MB</td><td>1,655 → 3,011 → 2,918 MB</td><td>稳态 +720 MB（.ntc 常驻 273.9 MB）</td></tr>
+                <tr><td>缺页到就绪延迟（P50 / P95 / P99）</td><td>—</td><td>3.22 / 377.96 / 391.20 ms</td><td>突发长尾受 MaxPagesPerFrame=32 限流</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sub-grid" data-stagger="0.08">
+            <article class="sub" data-reveal>
+              <span class="label">Pak Accounting</span>
+              <h3>为什么 .pak 降幅低于 Cooked</h3>
+              <div class="prose">
+                <p>
+                  两份整包共用约 1.04 GiB 非贴图底座（626.7 MiB Nanite 网格 + 416.2 MiB 引擎/Shader/OIDN）及 234.4 MiB 主材质默认引用的共享保护 VT；
+                  同时原生 BCn 可被 Oodle 压掉近半，而 <code>.ntc</code> 本身已是高熵压缩数据，二次压缩几乎无冗余。
+                </p>
+              </div>
+            </article>
+            <article class="sub" data-reveal>
+              <span class="label">RenderDoc · 2K 5-Ch PBR</span>
+              <h3>单页 GPU 耗时 0.0452 ms</h3>
+              <div class="prose">
+                <p>
+                  <code>r.VT.Flush</code> 后 T+1 缺页帧（<code>Tile=128+4</code>）实测：1 次 <code>NTC.VT.PageDecompressMulti</code>（热页均值 <code>0.0281 ms</code>，首冷页 <code>0.0392 ms</code>）+
+                  5 次 <code>NTC.VT.CompressBCn</code>（BC7 + BC5 + 3×BC4，合计 <code>0.0148 ms</code>）；0 次中间块拷贝，稳态帧 0 次 NTC Dispatch。
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">05 — Visual Quality</span>
+            <h2 data-reveal>4K 实机全链路对拍：<br>局部 1:1 像素检验</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <p>
+              在真实 Lumen GI、Nanite、TSR 与硬件各向异性过滤全链路下，使用相同 <code>Test</code> 构建、固定走廊机位与固定时间步（<code>-Benchmark -FPS=30</code>，关闭颗粒与动态模糊），对两份打包场景执行原生 <strong>3840×2160</strong> 同视角截帧。
+              原生 SVT 独立复跑两次的一致性基线为 <strong>52.72 dB / SSIM 0.9986</strong>，排除了随机抖动干扰；NTC 整帧还原度达 <strong>31.52 dB / SSIM 0.9290</strong>，829 万像素中位绝对误差仅 <strong>2.0 / 255</strong>（&lt; 0.8%）。
+            </p>
+          </div>
+          <figure class="shot" data-reveal="media">
+            <div class="shot-media" style="--ratio: 1156 / 1680">
+              <img src="../assets/ntc-crops-1to1.png" alt="DerelictCorridor 4K 原生像素 1:1 局部放大对比：锈蚀管道、铸铁暖气片、木托盘与走廊水洼贴花" loading="lazy" />
+            </div>
+            <figcaption class="label">
+              <span>1:1 Native 4K Crops — 管道 35.85 dB · 暖气片 36.53 dB · 木托盘 36.11 dB · 水洼贴花 33.43 dB</span>
+              <span>No Tile Seams</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">06 — Debugging</span>
+            <h2 data-reveal>全场景实机踩出的<br>三个关键引擎问题</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="sub-grid" data-stagger="0.08">
+            <article class="sub" data-reveal>
+              <span class="label">VRAM Explosion · −3.02 GB</span>
+              <h3>多格式物理池组合爆炸</h3>
+              <div class="prose">
+                <p>
+                  初期将同套贴图放进单一物理组（<code>NumPhysicalGroups = 1</code>），导致 126 套贴图的不同格式组合各自触发独立多通道物理池，DXGI 峰值显存飙至 <strong>8,745 MB</strong>。
+                  改为每层独立物理组（汇聚到引擎标准单层池）并在 Finalizer 按页合并跨组缺页后，保住单页 1 次 MLP 且峰值回落至 <strong>5,718 MB</strong>。
+                </p>
+              </div>
+            </article>
+            <article class="sub" data-reveal>
+              <span class="label">RDG Concurrency</span>
+              <h3>UE 5.8 异步 Setup Task 竞态</h3>
+              <div class="prose">
+                <p>
+                  UE 5.8 的 <code>FVirtualTextureSystem::BeginUpdate</code> 通过 <code>AddCommandListSetupTask</code> 在后台线程调用 <code>RequestPageData</code> / <code>ProducePageData</code>（非渲染线程），触发旧断言与锁顺序竞态。
+                  改用非嵌套互斥锁解耦状态机、待渲染队列与全局 LRU，并补齐 14 项 D3D12 SM6 自动化回归测试。
+                </p>
+              </div>
+            </article>
+            <article class="sub" data-reveal>
+              <span class="label">Alpha Loss · +8.33 dB</span>
+              <h3>内建 BC7 编码器丢弃贴花 Alpha</h3>
+              <div class="prose">
+                <p>
+                  首次 4K 对拍发现地面水洼与污渍贴花全部消失（PSNR 仅 <code>23.19 dB</code>）。排查定位到 UE 内建 <code>FCopyCompressCS</code> 的 <code>PF_BC7</code> 分支只调用了 RGB-only 编码器。
+                  零改引擎，将含 Alpha 的 4 通道层路由至 <code>PF_DXT5</code>（BC3，复用同一 128-bit UAV 别名）后全部贴花恢复，4K 全帧 PSNR 跃升至 <strong>31.52 dB</strong>。
+                </p>
+              </div>
+            </article>
+            <article class="sub" data-reveal>
+              <span class="label">Alternative · On-Load</span>
+              <h3>零改引擎的纯插件备选路径</h3>
+              <div class="prose">
+                <p>
+                  若项目无法修改引擎源码且以传统非 VT 贴图为主，插件保留 <code>v0.2.0</code> 的纯插件 On-Load 路径（124 套非 VT 场景净打包体积 <strong>−55.6%</strong>），内置非 VT 占比与盈亏平衡预检；
+                  但在 VT 主导场景下会引入数秒切关卡顿，故不推荐用于 SVT 管线。
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="block">
+        <div class="block-head">
+          <div>
+            <span class="label">07 — Limitations</span>
+            <h2 data-reveal>已知局限与下一步</h2>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="prose" data-reveal>
+            <ul>
+              <li><strong>Latent LRU 目前为逻辑淘汰</strong>：初始化时已分配完整 <code>Texture2DArray</code> Mip 链，LRU 尚未对底层 D3D12 显存做按需缩容或 Reserved / Tiled Resource 回收。</li>
+              <li><strong>压缩态 <code>.ntc</code> 常驻进程 RAM</strong>：120 套活跃 Producer 在内存中保存整份 <code>.ntc</code> 载荷（273.9 MB），尚未改为基于 <code>IAsyncReadFileHandle</code> 的按 <code>neuralMip</code> 偏移异步读盘流送。</li>
+              <li><strong>8 GB 中端卡实测待补齐</strong>：现有耗时数据均采自 RTX 5090 D，中端卡在 512 瓦片下的单页耗时与 1% Low 帧率对照有待补测。</li>
+              <li><strong>运行期源 SVT 降级绑定待补全</strong>：环境能力不满足时目前仅打印诊断警告，尚未自动回退绑定 <code>FallbackSourceVT</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="container">
+      <a class="next" href="ai-scene-lighting.html">
+        <span class="label">Next Project — 02</span>
+        <span class="next-title"><span>AI 场景打光</span><span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer container label">
+    <span>© <span data-year>2026</span> Chen Nuo</span>
+    <span>Technical Art · Real-Time Rendering</span>
+    <a class="roll" href="#top"><span data-text="回到顶部 ↑">回到顶部 ↑</span></a>
+  </footer>
+</body>
+</html>
